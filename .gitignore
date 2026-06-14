@@ -1,0 +1,6 @@
+venv/*
+.vscode/*
+resources/*
+docker-compose_servidor.yml
+nextcloud_data/*
+src/__pycache__/*

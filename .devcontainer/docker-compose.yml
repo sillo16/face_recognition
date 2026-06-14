@@ -1,0 +1,40 @@
+services:
+  # Tu script de Python
+  face-ai-test:
+    build:
+        context: ..
+        dockerfile: .devcontainer/files/Dockerfile
+    container_name: face-ai-app
+    volumes:
+      - ../src:/app/src
+      - ../models:/app/models
+      - ../nextcloud_data:/var/www/html/data:ro # Simulamos la ruta real de Nextcloud
+      - ../chroma_db:/app/chroma_db
+    environment:
+      - DB_HOST=db-test
+      - DB_NAME=nextcloud_test
+      - DB_USER=nextcloud
+      - DB_PASS=secret_pass
+      - NC_DATA_PATH=/var/www/html/data # Ruta donde la IA buscará las fotos
+      - CHROMA_PATH=/app/chroma_db
+    depends_on:
+      - db-test
+
+  # La Base de Datos de pruebas
+  db-test:
+    image: mariadb:10.6
+    container_name: db-test-container
+    environment:
+      - MYSQL_DATABASE=nextcloud_test
+      - MYSQL_USER=nextcloud
+      - MYSQL_PASSWORD=secret_pass
+      - MYSQL_ROOT_PASSWORD=root_root
+    ports:
+      - "3307:3306" # Para que puedas entrar desde Windows si quieres
+  # Simulador de almacenamiento de Nextcloud
+  nextcloud-storage:
+    image: alpine
+    container_name: nextcloud-storage
+    volumes:
+      - ./nextcloud_data:/var/www/html/data
+    command: tail -f /dev/null # Mantiene el contenedor encendido sin hacer nada
